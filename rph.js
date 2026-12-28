@@ -8,9 +8,8 @@
   /** Blok butiran RPH (dipakai juga oleh halaman lain) */
   function detailHtml(r) {
     function item(l, t) { return '<div><dt>' + l + '</dt><dd>' + (esc(t) || '—') + '</dd></div>'; }
-    var jawi = r.templat === 'JAWI' || r.templat === 'ARAB';
     return '<dl class="rph-detail" style="margin-bottom:0">' + item('Tajuk / Tema / Bidang', r.tajuk) + item('Standard Kandungan', r.standard_kandungan) + item('Standard Pembelajaran', r.standard_pembelajaran) +
-      item('Objektif Pembelajaran', r.objektif) + (jawi ? '' : item('Kriteria Kejayaan', r.kriteria)) +
+      item('Objektif Pembelajaran', r.objektif) + item('Kriteria Kejayaan', r.kriteria) +
       item('Aktiviti PdPc', [r.aktiviti, r.aktiviti_pengembangan].filter(Boolean).join('\n')) + item('Refleksi', r.refleksi) + '</dl>';
   }
   ERPH.rphDetailHtml = detailHtml;
@@ -224,7 +223,7 @@
           '<div class="field"><label>Templat PDF</label><select name="templat">' + UI.options([{ v: 'BM', l: 'Bahasa Melayu' }, { v: 'BI', l: 'Bahasa Inggeris' }, { v: 'JAWI', l: 'Jawi' }, { v: 'ARAB', l: 'Arab' }], d.templat) + '</select></div></div>' +
           '<div class="stdpick"><div class="row between"><div><b style="color:var(--navy);font-size:13px">Pustaka Standard (DSKP)</b><div class="hint" style="margin:0">Pilih standard daripada DSKP — teks akan dimasukkan ke medan di bawah.</div></div><button class="btn sm" type="button" id="btn-pus">' + UI.icon('book') + 'Pilih standard</button></div><div id="pus-box" hidden></div></div>' +
           '<div class="fgrid">' + ta('tajuk', 'Tajuk / Tema / Bidang', 2) + ta('standard_kandungan', 'Standard Kandungan', 3) + ta('standard_pembelajaran', 'Standard Pembelajaran', 4) +
-          ta('objektif', 'Objektif Pembelajaran', 3, 'cth: Pada akhir pembelajaran, murid dapat…') + ta('kriteria', 'Kriteria Kejayaan', 3, 'Dicetak pada templat BM &amp; BI sahaja.') +
+          ta('objektif', 'Objektif Pembelajaran', 3, 'cth: Pada akhir pembelajaran, murid dapat…') + ta('kriteria', 'Kriteria Kejayaan', 3, 'cth: Murid dapat … dengan betul.') +
           ta('aktiviti', 'Aktiviti PdPc', 9, 'Langkah-langkah aktiviti pengajaran dan pembelajaran (dari awal hingga akhir).') +
           ta('refleksi', 'Refleksi', 3, 'Boleh diisi selepas pengajaran selesai.') + '</div></form>';
 
@@ -239,15 +238,9 @@
           UI.$$('#seg-tulisan button', modal.el).forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); });
           ['tajuk', 'standard_kandungan', 'standard_pembelajaran', 'objektif', 'kriteria', 'aktiviti', 'refleksi'].forEach(function (n) { f[n].classList.toggle('rtl', t !== 'Rumi'); });
           if (!templatManual) { if (t === 'Arab') f.templat.value = 'ARAB'; else if (t === 'Jawi') f.templat.value = 'JAWI'; }
-          applyTemplat();
-        }
-        // Templat JAWI/ARAB: tiada "Kriteria Kejayaan" dalam templat cetakan
-        function applyTemplat() {
-          var jawi = f.templat.value === 'JAWI' || f.templat.value === 'ARAB';
-          modal.el.querySelector('[data-w="kriteria"]').hidden = jawi;
         }
         UI.on(modal.el, 'click', '#seg-tulisan button', function (e, b) { setTulisan(b.dataset.t); });
-        f.templat.addEventListener('change', function () { templatManual = true; applyTemplat(); });
+        f.templat.addEventListener('change', function () { templatManual = true; });
         var subLain = f.subjek_lain, subHint = modal.el.querySelector('#sub-hint');
         function pustakaInfo(v) { return (pustakaRingkas || []).filter(function (x) { return x.subjek === v; })[0]; }
         function setTemplatDariSubjek(v, pi) {
@@ -268,7 +261,7 @@
           var ps = box && box.querySelector('#pus-sub'); // selaraskan pemilih Pustaka jika sedang dibuka
           if (ps && v && UI.$$('option', ps).some(function (o) { return o.value === v; })) { ps.value = v; if (ps.onchange) ps.onchange(); }
         });
-        subLain.addEventListener('change', function () { if (!templatManual && subLain.value.trim()) { f.templat.value = ERPH_CORE.util.teka_templat(subLain.value); applyTemplat(); } });
+        subLain.addEventListener('change', function () { if (!templatManual && subLain.value.trim()) { f.templat.value = ERPH_CORE.util.teka_templat(subLain.value); } });
         function setSubjek(v) { if (!UI.$$('option', f.subjek).some(function (o) { return o.value === v; })) f.subjek.innerHTML = subjekHtml(v); f.subjek.value = v; subjekUI(); }
         // muat senarai subjek Pustaka (DSKP) sekali sahaja; kemas kini pilihan tanpa menukar pilihan semasa
         ERPH.api('pustaka.ringkas', {}, { quiet: true }).then(function (rows) {
@@ -277,7 +270,7 @@
           f.subjek.innerHTML = subjekHtml(f.subjek.value); subjekUI(); // pilihan semasa ditanda oleh subjekHtml (ejaan DSKP jika sepadan)
           if (belumUsik) asal = akhir = JSON.stringify(medan()); // ejaan subjek diselaraskan sistem, bukan suntingan guru
         }).catch(function () { pustakaRingkas = []; });
-        applyTemplat(); subjekUI();
+        subjekUI();
         function cutiUI() { var c = cutiNama(f.tarikh.value); modal.el.querySelector('#cuti-hint').textContent = c ? 'Hari ini cuti: ' + c : ''; }
         f.tarikh.addEventListener('change', cutiUI); cutiUI();
         f.kelas.addEventListener('change', function () { var t = ERPH_CORE.util.tahunDariKelas(f.kelas.value); if (t && !f.tahun.value) f.tahun.value = t; });

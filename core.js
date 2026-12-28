@@ -158,7 +158,7 @@ var ERPH_CORE = (function () {
     add('Standard Kandungan', r.standard_kandungan);
     add('Standard Pembelajaran', r.standard_pembelajaran);
     add('Objektif Pembelajaran', r.objektif);
-    if (templat === 'BM' || templat === 'BI') add('Kriteria Kejayaan', r.kriteria);
+    add('Kriteria Kejayaan', r.kriteria);
     add('Pendekatan / kaedah pilihan guru', o.pendekatan, 150);
     add('Catatan tambahan guru', o.catatan, 400);
     L.push('');
