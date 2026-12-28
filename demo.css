@@ -1,0 +1,31 @@
+/* SMART eRPH - bar demo dan penukar tema (laman demo sahaja) */
+@media screen {
+  .demo-bar { background: #17151c; color: #e7e4ee; gap: 8px 14px; padding: 8px 28px; font-size: 12.5px; }
+  .demo-bar label { color: inherit; margin: 0; font-size: 12.5px; font-weight: 400; display: flex; align-items: center; gap: 7px; }
+  .demo-bar select { background: #2d2936; color: #fff; border: 1px solid #5a5468; border-radius: 7px; padding: 5px 8px; font-size: 12.5px; }
+  .demo-bar button { background: #2d2936; color: #fff; border: 1px solid #5a5468; border-radius: 7px; padding: 5px 11px; font-size: 12.5px; font-weight: 500; }
+  .demo-bar button:hover { background: #413b4d; }
+  .demo-bar #demo-cuba { background: #fff; color: #17151c; border-color: #fff; font-weight: 600; }
+  .demo-bar .pilih-tema { margin-left: auto; }
+  .pilih-tema { display: flex; gap: 6px; }
+  .pilih-tema button { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .pilih-tema i { width: 24px; height: 14px; border-radius: 4px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); }
+  .demo-bar .pilih-tema button[aria-pressed=true] { border-color: #fff; box-shadow: inset 0 0 0 1px #fff; }
+  .login-tema { margin-top: 22px; }
+  .login-tema > b { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; color: var(--ink); }
+  .login-tema button { flex: 1; flex-direction: column; gap: 6px; background: #fff; color: var(--ink); border: 1px solid var(--line-2); border-radius: 10px; padding: 9px 4px; font: 500 12px/1.25 var(--font); }
+  .login-tema i { width: 40px; height: 16px; box-shadow: none; }
+  .login-tema button[aria-pressed=true] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+  .login-card #demo-roles .btn { padding: 9px 12px; }
+  .cuba { display: grid; gap: 8px; }
+  .cuba a { display: block; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 11px 14px; color: var(--ink-2); font-size: 13px; text-decoration: none; }
+  .cuba a:hover { border-color: var(--navy); background: var(--teal-50); }
+  .cuba a b { display: block; color: var(--navy); font-size: 14px; font-weight: 600; }
+}
+@media screen and (max-width: 1240px) { .demo-bar .pilih-tema span { display: none; } }
+@media screen and (max-width: 860px) {
+  .demo-bar { padding: 8px 14px; gap: 7px 8px; }
+  .demo-bar b, .demo-bar label > span { display: none; }
+  .demo-bar label { flex: 1 1 150px; min-width: 0; } .demo-bar select { width: 100%; min-width: 0; font-size: 16px; padding: 4px 8px; }
+  .demo-bar .pilih-tema button { padding: 7px 9px; }
+}
