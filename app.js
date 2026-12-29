@@ -132,7 +132,7 @@
     $('#nav').innerHTML = NAV.filter(function (n) {
       return !n.role || (n.role === 'admin' ? ERPH.isAdmin() : ERPH.isReviewer());
     }).map(function (n) {
-      var lab = n.labelGuru && !ERPH.isAdmin() ? n.labelGuru : n.label;
+      var lab = n.labelGuru && !ERPH.isReviewer() ? n.labelGuru : n.label;
       return '<a href="#/' + n.id + '" data-nav="' + n.id + '">' + UI.icon(n.icon) + '<span>' + esc(lab) + '</span>' +
         (lencana[n.id] ? '<span class="badge" title="' + esc(maksud[n.id]) + '">' + lencana[n.id] + '</span>' : '') + '</a>';
     }).join('');

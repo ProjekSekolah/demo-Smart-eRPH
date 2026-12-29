@@ -5,7 +5,7 @@
 
   ERPH.pages.relief = {
     render: async function (v) {
-      var S = ERPH.S, admin = ERPH.isAdmin(), list = [], slots = [], cadang = {}, giliran = 0;
+      var S = ERPH.S, admin = ERPH.isReviewer(), list = [], slots = [], cadang = {}, giliran = 0;
       var dari = ERPH_CORE.util.addDays(S.hariIni, -7), hingga = ERPH_CORE.util.addDays(S.hariIni, 60);
 
       async function load() { list = await ERPH.api('relief.senarai', { dari: dari, hingga: hingga }); draw(); }

@@ -12,7 +12,7 @@
 var ERPH_CORE = (function () {
   'use strict';
 
-  var VERSI = '1.9.0';
+  var VERSI = '1.9.1';
 
   var S = { DRAF: 'Draf', HANTAR: 'Dihantar', SAH: 'Disahkan', BETUL: 'Perlu Pembetulan' };
   var JAWATAN = ['Guru Besar', 'GPK1', 'GPK HEM', 'GPK Kokurikulum', 'Guru Biasa', 'Guru Agama'];
@@ -1375,13 +1375,19 @@ var ERPH_CORE = (function () {
   };
 
   // ---- guru relief
+  /**
+   * Guru Besar (admin) dan GPK1 / GPK HEM / GPK Kokurikulum mengurus relief bagi seluruh sekolah, bukan guru seliaan sahaja.
+   * Berdasarkan PERANAN 'penyelia' yang diberi admin, bukan medan jawatan: jawatan boleh ditukar oleh guru sendiri di Profil.
+   */
+  function bolehRelief(u) { return isReviewer(u); }
+  function needRelief(u) { if (!bolehRelief(u)) throw err('IZIN', 'Hanya Guru Besar dan GPK (peranan Pentadbir atau Penyelia) boleh mengurus tugas relief.'); }
   A['relief.senarai'] = function (store, ctx, u, p) {
     var dari = isDate(str(p.dari)) ? p.dari : addDays(ctx.today, -7), hingga = isDate(str(p.hingga)) ? p.hingga : addDays(ctx.today, 60);
     var gmap = indexBy(store.all('Guru'), 'emel'), ms = store.all('Minggu'), rmap = {}, mulaSemak = str(getTetapan(store).semak_slot_dari);
     store.all('RPH').forEach(function (r) { if (r.relief_id) rmap[r.relief_id] = r; });
     var list = store.all('Relief').filter(function (r) {
       if (r.tarikh < dari || r.tarikh > hingga) return false;
-      return u.peranan === 'admin' || r.guru_relief === u.emel || r.guru_asal === u.emel;
+      return bolehRelief(u) || r.guru_relief === u.emel || r.guru_asal === u.emel;
     });
     return sortBy(list, function (r) { return r.tarikh + r.masa_mula; }).map(function (r) {
       var o = copy(r); o.asal_nama = gmap[r.guru_asal] ? gmap[r.guru_asal].nama : r.guru_asal;
@@ -1394,7 +1400,7 @@ var ERPH_CORE = (function () {
     });
   };
   A['relief.slot'] = function (store, ctx, u, p) {
-    needAdmin(u);
+    needRelief(u);
     if (!isDate(str(p.tarikh))) throw err('SAH', 'Tarikh tidak sah.');
     var wd = weekday(p.tarikh), g = lc(p.guru);
     return sortBy(store.all('Jadual').filter(function (j) { return j.guru === g && +j.hari === wd; }), function (j) { return j.masa_mula; });
@@ -1420,7 +1426,7 @@ var ERPH_CORE = (function () {
   }
   /** Guru yang boleh menggantikan pada waktu itu. Yang lapang dahulu, kemudian yang paling sedikit relief minggu itu dan kelas hari itu. */
   A['relief.cadang'] = function (store, ctx, u, p) {
-    needAdmin(u);
+    needRelief(u);
     var tarikh = str(p.tarikh), mm = normTime(p.masa_mula), mt = normTime(p.masa_tamat), asal = lc(p.guru_asal);
     if (!isDate(tarikh) || !mm || !mt || toMin(mt) <= toMin(mm)) throw err('SAH', 'Isi tarikh dan masa dahulu.');
     var halangan = halanganRelief(store, tarikh, mm, mt), wd = weekday(tarikh), isnin = addDays(tarikh, 1 - wd), ahad = addDays(isnin, 6), hari = {}, ada = {}, beban = {};
@@ -1434,7 +1440,7 @@ var ERPH_CORE = (function () {
     });
   };
   A['relief.simpan'] = function (store, ctx, u, p) {
-    needAdmin(u);
+    needRelief(u);
     var tarikh = str(p.tarikh), asal = lc(p.guru_asal), ganti = lc(p.guru_relief);
     if (!isDate(tarikh)) throw err('SAH', 'Tarikh tidak sah.');
     var gmap = indexBy(store.all('Guru'), 'emel');
@@ -1457,7 +1463,7 @@ var ERPH_CORE = (function () {
     return r;
   };
   A['relief.padam'] = function (store, ctx, u, p) {
-    needAdmin(u); store.del('Relief', 'id', str(p.id)); return { id: p.id };
+    needRelief(u); store.del('Relief', 'id', str(p.id)); return { id: p.id };
   };
 
   // ---- pengurusan guru (admin)
