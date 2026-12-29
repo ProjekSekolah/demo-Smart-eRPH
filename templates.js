@@ -125,7 +125,8 @@
     var rtl = T.isRtlTemplate(r.templat);
     var wd = ERPH_CORE.util.weekday(r.tarikh);
     var head = '<div class="hd"><img src="' + esc(jataUrl()) + '" alt=""><div class="k">KEMENTERIAN PENDIDIKAN MALAYSIA</div>' +
-      '<div class="t">RANCANGAN PENGAJARAN HARIAN (Minggu ' + esc(r.minggu_no || '') + ')</div></div>';
+      '<div class="t">RANCANGAN PENGAJARAN HARIAN (Minggu ' + esc(r.minggu_no || '') + ')</div>' +
+      (r.relief_id ? '<div dir="ltr" style="font-weight:700;margin-top:3px">RPH RELIEF (menggantikan ' + esc(r.relief_untuk) + ')</div>' : '') + '</div>';
     var note = opt.ulasan && r.ulasan ? '<div class="nb"><b>Ulasan' + (r.disemak_oleh ? ' (' + esc(r.disemak_oleh) + ')' : '') + ':</b> ' + esc(r.ulasan) + '</div>' : '';
 
     if (opt.pengesahan) note = pengesahanHtml(r, opt.tandatangan);
@@ -173,7 +174,7 @@
 
   /**
    * Muka ringkasan RPH seminggu (halaman pertama dokumen gabungan): maklumat guru, jadual RPH, status pengesahan dan ruang tandatangan.
-   * info = {guru_nama, jawatan, sekolah, minggu_no, mula, tamat}; list = RPH minggu itu (sudah diisih).
+   * info = {guru_nama, jawatan, sekolah, minggu_no, mula, tamat, tanpa_rph}; list = RPH minggu itu (sudah diisih).
    */
   T.ringkasanMingguHtml = function (info, list) {
     ensureCss();
@@ -194,11 +195,12 @@
       '<tr>' + lbl('SEKOLAH') + val(info.sekolah) + '</tr>' +
       '<tr>' + lbl('MINGGU') + val('Minggu ' + (info.minggu_no || '') + (rentang ? ' (' + rentang + ')' : '')) + '</tr>' +
       '<tr>' + lbl('JUMLAH RPH') + val(String(list.length)) + '</tr>' +
+      (info.dihantar_pada ? '<tr>' + lbl('TARIKH HANTAR') + val(UI.fmtMasa(info.dihantar_pada)) + '</tr>' : '') +
       '<tr>' + lbl('PENGESAHAN') + val(cnt['Disahkan'] + ' disahkan · ' + cnt['Dihantar'] + ' menunggu pengesahan · ' + cnt['Perlu Pembetulan'] + ' perlu pembetulan · ' + cnt['Draf'] + ' draf') + '</tr></table>';
     var rows = list.map(function (r, i) {
       var wd = ERPH_CORE.util.weekday(r.tarikh);
       return '<tr><td class="c">' + (i + 1) + '</td><td>' + esc((wd ? UI.HARI[wd] : '') + ', ' + fmtTarikhNum(r.tarikh)) + '</td><td class="c">' + esc(r.masa_mula) + '–' + esc(r.masa_tamat) + '</td>' +
-        '<td dir="' + dirOf(r.subjek) + '">' + esc(r.subjek) + '</td><td>' + esc(tahunKelas(r)) + '</td><td class="c">' + statusHtml(r.status) + '</td></tr>';
+        '<td dir="' + dirOf(r.subjek) + '">' + esc(r.subjek) + (r.relief_id ? ' <span dir="ltr">(relief)</span>' : '') + '</td><td>' + esc(tahunKelas(r)) + '</td><td class="c">' + statusHtml(r.status) + '</td></tr>';
     }).join('');
     var tbl = '<table class="ls" style="margin-top:12px"><colgroup><col style="width:6%"><col style="width:23%"><col style="width:15%"><col style="width:26%"><col style="width:14%"><col style="width:16%"></colgroup>' +
       '<tr><td class="l">BIL</td><td class="l">HARI / TARIKH</td><td class="l">MASA</td><td class="l">SUBJEK</td><td class="l">KELAS</td><td class="l">STATUS</td></tr>' + rows + '</table>';
@@ -207,7 +209,14 @@
       (tt && sahDataUrl(tt.data)
         ? '<td><b style="margin-bottom:6px">DISAHKAN OLEH</b>' + tandatanganHtml(tt, 56) + '</td></tr></table>'
         : '<td><b>DISAHKAN OLEH</b>(' + esc(nama.length === 1 ? nama[0] : '') + ')<br>Pentadbir / Penyelia</td></tr></table>');
-    return '<div class="rd rd-ms" dir="ltr">' + head + meta + tbl + sig + '</div>';
+    // waktu dalam Jadual Waktu tanpa RPH, bersama sebab yang diberi guru semasa menghantar
+    var w = info.tanpa_rph || [], tw = !w.length ? '' : '<div class="pg"><div class="pgh">WAKTU TANPA RPH</div></div><table class="ls"><colgroup><col style="width:23%"><col style="width:15%"><col style="width:26%"><col style="width:14%"><col style="width:22%"></colgroup>' +
+      '<tr><td class="l">HARI / TARIKH</td><td class="l">MASA</td><td class="l">SUBJEK</td><td class="l">KELAS</td><td class="l">SEBAB</td></tr>' +
+      w.map(function (x) {
+        var wd = ERPH_CORE.util.weekday(x.tarikh);
+        return '<tr><td>' + esc((wd ? UI.HARI[wd] : '') + ', ' + fmtTarikhNum(x.tarikh)) + '</td><td class="c">' + esc(x.masa_mula) + '–' + esc(x.masa_tamat) + '</td><td dir="' + dirOf(x.subjek) + '">' + esc(x.subjek) + '</td><td>' + esc(x.kelas) + '</td><td>' + esc(x.sebab) + '</td></tr>';
+      }).join('') + '</table>';
+    return '<div class="rd rd-ms" dir="ltr">' + head + meta + tbl + tw + sig + '</div>';
   };
 
   // ---------------------------------------------------------------- cetak & PDF
@@ -250,14 +259,15 @@
    * Letak satu kanvas pada PDF bermula di halaman baharu (kecuali first). Jika sedikit terlebih tinggi daripada satu halaman,
    * ia dikecilkan (>= 80%) supaya muat; jika lebih tinggi lagi, ia dipotong kepada beberapa halaman.
    */
-  function placeCanvas(pdf, canvas, first) {
+  function placeCanvas(pdf, canvas, first, mutu) {
+    mutu = mutu || 0.92;
     var pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), m = 8;
     var iw = pw - 2 * m, availH = ph - 2 * m, fullH = canvas.height * iw / canvas.width;
     if (!first) pdf.addPage();
-    if (fullH <= availH) { pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', m, m, iw, fullH); return; }
+    if (fullH <= availH) { pdf.addImage(canvas.toDataURL('image/jpeg', mutu), 'JPEG', m, m, iw, fullH); return; }
     if (availH / fullH >= 0.8) {
       var w = iw * availH / fullH;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', m + (iw - w) / 2, m, w, availH); return;
+      pdf.addImage(canvas.toDataURL('image/jpeg', mutu), 'JPEG', m + (iw - w) / 2, m, w, availH); return;
     }
     var pageH = availH * canvas.width / iw, y = 0, n = 0;
     while (y < canvas.height - 1) {
@@ -265,7 +275,7 @@
       s.width = canvas.width; s.height = h;
       s.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
       if (n) pdf.addPage();
-      pdf.addImage(s.toDataURL('image/jpeg', 0.92), 'JPEG', m, m, iw, h * iw / canvas.width);
+      pdf.addImage(s.toDataURL('image/jpeg', mutu), 'JPEG', m, m, iw, h * iw / canvas.width);
       y += pageH; n++;
     }
   }
@@ -290,17 +300,18 @@
     return pdf;
   };
 
-  /** Satu PDF daripada senarai HTML: setiap item bermula pada halaman baharu (cth. satu RPH satu halaman). onProgress(i, n) pilihan. */
-  T.htmlListToPdf = async function (list, orient, onProgress) {
+  /** Satu PDF daripada senarai HTML: setiap item bermula pada halaman baharu (cth. satu RPH satu halaman). onProgress(i, n) pilihan; opt = {skala, mutu} mengecilkan fail. */
+  T.htmlListToPdf = async function (list, orient, onProgress, opt) {
+    opt = opt || {};
     ensureCss();
     var pdf = await newPdf(orient), land = orient === 'l';
     for (var i = 0; i < list.length; i++) {
       var host = document.createElement('div');
       host.style.cssText = 'position:fixed;left:-10000px;top:0;background:#fff;padding:28px;width:' + (land ? 1120 : 794) + 'px';
       host.innerHTML = list[i]; document.body.appendChild(host);
-      try { placeCanvas(pdf, await T.toCanvas(host, 2), i === 0); }
+      try { placeCanvas(pdf, await T.toCanvas(host, opt.skala || 2), i === 0, opt.mutu); }
       finally { host.remove(); }
-      if (onProgress) onProgress(i + 1, list.length);
+      if (onProgress) await onProgress(i + 1, list.length);
     }
     return pdf;
   };

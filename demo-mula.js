@@ -23,5 +23,5 @@
   // Data contoh bergantung pada minggu semasa. Pelawat yang kembali pada minggu lain mendapat data baharu.
   var h = new Date(); h.setDate(h.getDate() - (h.getDay() + 6) % 7);
   var isnin = h.getFullYear() + '-' + (h.getMonth() + 1) + '-' + h.getDate();
-  if (get('erph_demo_minggu') !== isnin) { try { localStorage.removeItem('erph_demo_db_v1'); } catch (e) { /* abaikan */ } set('erph_demo_minggu', isnin); }
+  if (get('erph_demo_minggu') !== isnin) { try { Object.keys(localStorage).forEach(function (k) { if (k === 'erph_demo_db_v1' || k.indexOf('erph_demo_ev_') === 0) localStorage.removeItem(k); }); } catch (e) { /* abaikan */ } set('erph_demo_minggu', isnin); }
 })();

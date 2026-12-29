@@ -111,7 +111,7 @@
         <li><b>Guru</b> memastikan <i>Jadual Waktu</i> lengkap (sekali sahaja, kemudian kemas kini bila perlu).</li>
         <li><b>Guru</b> menyediakan RPH: <i>Jana draf daripada Jadual</i> atau <i>Salin Minggu Lepas</i> atau <i>Tambah RPH</i> secara manual.</li>
         <li><b>Guru</b> memilih standard daripada Pustaka DSKP, melengkapkan objektif, kriteria kejayaan dan aktiviti PdPc bagi <b>semua RPH minggu itu</b>.</li>
-        <li><b>Guru</b> menekan <b>Hantar Minggu Ini</b> sekali sahaja — semua RPH minggu itu dihantar serentak. Penyelia hanya menerima RPH selepas butang ini ditekan.</li>
+        <li><b>Guru</b> menekan <b>Hantar Minggu Ini</b> sekali sahaja — semua RPH minggu itu dihantar serentak. Penyelia hanya menerima RPH selepas butang ini ditekan. Waktu mengajar yang tiada RPH perlu diberi sebab. Jika sekolah menetapkan tarikh akhir, hantaran selepas tarikh itu ditanda <b>Lewat</b>.</li>
         <li><b>Penyelia/Pentadbir</b> menyemak, kemudian <b>Sahkan</b> atau <b>Kembalikan</b> dengan ulasan.</li>
         <li>Selepas mengajar, <b>guru</b> mengisi <i>Refleksi</i> dan <i>Rekod Perkembangan Murid (PBD)</i>.</li>
         <li><b>Pentadbir</b> memantau <i>Laporan</i>, mengingatkan guru yang belum menghantar, dan menutup minggu.</li>
@@ -122,8 +122,9 @@
       <h2>4. Dashboard</h2>
       <p>Halaman pertama selepas log masuk. Memaparkan:</p>
       <ul>
+        <li><b>Kerja yang belum selesai</b> (di bahagian atas): RPH yang dikembalikan penyelia daripada mana-mana minggu bersama ulasannya, tarikh akhir yang sudah lepas, RPH relief yang belum dibuat, dan refleksi yang belum diisi. Tekan butang di sebelahnya untuk terus ke RPH itu. Notis hilang sendiri apabila kerja selesai.</li>
         <li><b>Selamat datang</b> dengan nama dan jawatan anda.</li>
-        <li><b>Minggu persekolahan</b> semasa dan tarikh hari ini.</li>
+        <li><b>Minggu persekolahan</b> semasa, tarikh hari ini dan tarikh akhir menghantar RPH.</li>
         <li><b>Status RPH Minggu Ini</b> — bilangan Draf, Dihantar, Disahkan dan Perlu Pembetulan.</li>
         <li><b>Prestasi RPH Minggu Ini</b> — peratus penyerahan (guru: peribadi; penyelia: guru di bawah seliaan; pentadbir: seluruh sekolah).</li>
         <li><b>Pengesahan oleh Penyelia</b> (GB/admin): senarai setiap GPK dengan status pengesahan minggu ini; GPK yang masih ada RPH menunggu disahkan ditonjolkan.</li>
@@ -179,23 +180,25 @@
         <tr><td>Templat PDF</td><td>Bahasa Melayu, Bahasa Inggeris, Jawi atau Arab. Dicadangkan automatik mengikut subjek (dan mengikut pilihan DSKP). Templat BM &amp; BI berkongsi satu susun atur; Jawi &amp; Arab berkongsi satu susun atur kanan-ke-kiri.</td></tr>
         <tr><td>Tajuk / Tema / Bidang</td><td>Diisi sendiri atau secara automatik apabila anda memilih standard daripada DSKP.</td></tr>
         <tr><td><b>Pustaka Standard (DSKP)</b></td><td>Tekan <b>Pilih standard</b>, pilih <b>Mata pelajaran</b> → <b>Tahun</b> → <b>Tajuk</b> (atau guna kotak Cari), tanda satu atau lebih Standard Pembelajaran, kemudian <b>Masukkan yang dipilih</b>. Tajuk, Standard Kandungan, Standard Pembelajaran — dan Subjek, Tahun serta Templat jika masih kosong — terisi sendiri dan masih boleh disunting. Standard Kandungan yang sama tidak diulang.</td></tr>
-        <tr><td>Objektif Pembelajaran</td><td>Wajib diisi sebelum <b>Hantar</b>.</td></tr>
-        <tr><td>Kriteria Kejayaan</td><td>Dicetak pada semua templat (BM, BI, Jawi dan Arab), di antara Objektif Pembelajaran dan Aktiviti PdPc.</td></tr>
-        <tr><td>Aktiviti PdPc</td><td>Wajib diisi sebelum <b>Hantar</b>. Satu medan sahaja untuk semua templat (BM, BI, Jawi dan Arab): tulis keseluruhan aktiviti pengajaran dan pembelajaran dari awal hingga akhir. Butang <b>Bantu tulis dengan AI</b> di atas kotak ini menyediakan prompt siap pakai (lihat bahagian di bawah jadual).</td></tr>
-        <tr><td>Refleksi</td><td>Diisi <b>selepas</b> pengajaran. Boleh diisi pada bila-bila masa, walaupun minggu sudah ditutup.</td></tr>
+        <tr><td>Objektif Pembelajaran</td><td>Wajib diisi sebelum <b>Hantar</b>. Butang <b>Bantu tulis dengan AI</b> di atas kotak ini menyediakan prompt untuk menulis objektif, kriteria dan aktiviti sekali gus (lihat bahagian di bawah jadual).</td></tr>
+        <tr><td>Kriteria Kejayaan</td><td>Wajib diisi sebelum <b>Hantar</b>. Dicetak pada semua templat (BM, BI, Jawi dan Arab), di antara Objektif Pembelajaran dan Aktiviti PdPc.</td></tr>
+        <tr><td>Aktiviti PdPc</td><td>Wajib diisi sebelum <b>Hantar</b>. Satu medan sahaja untuk semua templat (BM, BI, Jawi dan Arab): tulis keseluruhan aktiviti pengajaran dan pembelajaran dari awal hingga akhir.</td></tr>
+        <tr><td>Refleksi</td><td>Diisi <b>selepas</b> pengajaran. Boleh diisi pada bila-bila masa, walaupun minggu sudah ditutup. Jika kelas sudah berlalu dan refleksi masih kosong, RPH itu ditanda <b>Refleksi belum diisi</b>. Jika kelas tidak dijalankan, tulis sebabnya.</td></tr>
       </table>
-      <div class="note"><b>Bantu tulis dengan AI (percuma).</b> Sistem ini tidak menyimpan sebarang kunci atau token AI dan tidak mengenakan kos. Sebaliknya ia menyusun <i>prompt</i> daripada maklumat RPH anda (subjek, tahun, tempoh, tajuk, standard dan objektif) untuk anda gunakan pada akaun AI percuma anda sendiri.<ol><li>Isi Standard Pembelajaran dan objektif dahulu (guna <i>Pustaka Standard</i>), kemudian tekan <b>Bantu tulis dengan AI</b>. Pilih pendekatan atau tambah catatan jika perlu.</li><li>Tekan <b>Salin &amp; buka</b> pada ChatGPT, Gemini atau Claude, <b>tampal</b> prompt dan hantar.</li><li>Salin jawapan AI, tampal di kotak <b>Jawapan AI</b>, tekan <b>Masukkan ke Aktiviti PdPc</b>. Tanda markdown dibuang secara automatik.</li></ol>Sentiasa semak jawapan AI supaya selaras dengan DSKP dan sesuai dengan kelas anda. Prompt tidak mengandungi nama murid; jangan menaip maklumat peribadi murid dalam kotak catatan atau pada AI.</div>
+      <div class="note"><b>Bantu tulis dengan AI (percuma).</b> Sistem ini tidak menyimpan sebarang kunci atau token AI dan tidak mengenakan kos. Sebaliknya ia menyusun <i>prompt</i> daripada maklumat RPH anda (subjek, tahun, tempoh, tajuk, standard, serta objektif dan kriteria jika sudah ditulis) untuk anda gunakan pada akaun AI percuma anda sendiri.<ol><li>Pilih Standard Pembelajaran dahulu (guna <i>Pustaka Standard</i>), kemudian tekan <b>Bantu tulis dengan AI</b>. Pilih <b>Objektif, kriteria dan aktiviti</b> atau <b>Aktiviti sahaja</b>. Pilih pendekatan atau tambah catatan jika perlu.</li><li>Tekan <b>Salin &amp; buka</b> pada ChatGPT, Gemini atau Claude, <b>tampal</b> prompt dan hantar.</li><li>Salin keseluruhan jawapan AI dan tampal di kotak <b>Jawapan AI</b>. Sistem mengasingkannya mengikut bahagian. Bahagian yang kotaknya sudah berisi tidak ditanda; tanda jika anda mahu menggantikannya.</li><li>Tekan <b>Masukkan ke RPH</b>, kemudian semak dan ubah suai sebelum menyimpan.</li></ol>Sentiasa semak jawapan AI supaya selaras dengan DSKP dan sesuai dengan kelas anda. Semak ejaan Jawi dan Arab dengan lebih teliti. Prompt tidak mengandungi nama murid; jangan menaip maklumat peribadi murid dalam kotak catatan atau pada AI.</div>
       <h3>Butang pada setiap RPH</h3>
       <table>
         <tr><th>Butang</th><th>Fungsi</th></tr>
         <tr><td>Kemas Kini</td><td>Sunting RPH (draf atau perlu pembetulan).</td></tr>
-        <tr><td>Hantar Minggu Ini</td><td>Butang di atas senarai RPH. Menghantar <b>semua RPH minggu itu serentak</b> kepada penyelia/pentadbir untuk disahkan. Jika ada RPH yang belum lengkap (Standard, Objektif atau Aktiviti PdPc), <b>tiada satu pun dihantar</b> dan sistem menyenaraikan RPH yang perlu dilengkapkan. Selepas dihantar, RPH dikunci.</td></tr>
+        <tr><td>Hantar Minggu Ini</td><td>Butang di atas senarai RPH. Menghantar <b>semua RPH minggu itu serentak</b> kepada penyelia/pentadbir untuk disahkan. Jika ada RPH yang belum lengkap (Standard, Objektif, Kriteria Kejayaan atau Aktiviti PdPc), <b>tiada satu pun dihantar</b> dan sistem menyenaraikan RPH yang perlu dilengkapkan. Selepas dihantar, RPH dikunci.</td></tr>
+        <tr><td>Waktu tanpa RPH</td><td>Sistem membandingkan RPH dengan <b>Jadual Waktu</b> anda. Jika ada waktu mengajar yang tiada RPH, pilih <b>sebab</b> bagi setiap satu (cth cuti sakit, kursus, program sekolah) atau tekan <b>Jana draf RPH</b> untuk mengisinya. Hari cuti dan slot tanpa kelas (cth perhimpunan) tidak dikira. Jika anda tidak mengajar langsung minggu itu, tekan <b>Nyatakan sebab</b>. Penyelia dapat melihat sebab tersebut.</td></tr>
+        <tr><td>Tarikh akhir dan Lewat</td><td>Tarikh akhir dipaparkan di atas senarai RPH. Tarikh dan masa hantar pertama disimpan pada setiap RPH. Menghantar semula RPH yang dikembalikan penyelia <b>tidak</b> dikira lewat. Menarik balik RPH selepas tarikh akhir, kemudian menghantarnya semula, dikira lewat.</td></tr>
         <tr><td>Hantar Semula</td><td>Hanya untuk RPH yang dikembalikan penyelia (<i>Perlu Pembetulan</i>): baiki, kemudian hantar semula RPH itu sahaja.</td></tr>
         <tr><td>Tarik Balik</td><td>Tarik RPH yang telah dihantar kembali menjadi draf (hanya selagi belum disahkan).</td></tr>
         <tr><td>Refleksi</td><td>Tulis refleksi selepas mengajar.</td></tr>
         <tr><td>PBD</td><td>Terus ke Rekod Perkembangan Murid bagi RPH ini.</td></tr>
         <tr><td>PDF</td><td>Jana dan muat turun PDF mengikut templat rasmi sekolah (logo Jata Negara, jadual berwarna hijau muda).</td></tr>
-        <tr><td>Simpan ke Drive</td><td>Jana PDF dan simpan ke Google Drive sekolah (<i>Guru / Minggu N</i>).</td></tr>
+        <tr><td>Simpan ke Drive</td><td>Jana PDF dan simpan ke Google Drive sekolah (<i>Guru / Minggu N</i>). Nama fail mengandungi tarikh dan masa. Menyimpan semula menggantikan PDF RPH itu sahaja.</td></tr>
         <tr><td>Padam</td><td>Padam draf (tidak boleh padam yang sudah dihantar/disahkan).</td></tr>
       </table>
     </section>
@@ -207,9 +210,12 @@
         <li>Pilih minggu — atau <b>Semua</b> untuk melihat semua RPH yang masih belum lengkap dinilai.</li>
         <li>Setiap RPH memaparkan senarai murid kelas itu (daripada Google Sheets, dimasukkan oleh pentadbir). <b>Senarai ditapis mengikut subjek:</b> RPH Pendidikan Islam / Jawi / Quran / Tasmik / Arab hanya memaparkan <b>murid Islam</b>, RPH Pendidikan Moral hanya <b>murid Bukan Islam</b>, dan subjek lain memaparkan semua murid kelas. Spanduk di atas senarai menjelaskan siapa yang dipaparkan; tekan <b>Tunjuk semua murid kelas</b> jika perlu (TP yang belum disimpan tidak hilang).</li>
         <li>Untuk setiap murid pilih <b>TP1–TP6</b>, atau biarkan <b>Belum dinilai</b>.</li>
-        <li>Tekan ikon kamera/lampir untuk memuat naik <b>gambar bukti (evidens)</b>; ikon <b>×</b> membuang gambar.</li>
+        <li>Tekan ikon kamera/lampir untuk memuat naik <b>gambar bukti (evidens)</b>, satu gambar bagi setiap murid; ikon <b>×</b> membuang gambar. Gambar hanya direkodkan selepas anda menekan <b>Simpan PBD</b>. Tekan gambar kecil untuk melihat saiz penuh.</li>
         <li>Tekan <b>Simpan</b>. Gunakan penapis <i>Belum dinilai sahaja</i> untuk melengkapkan baki murid.</li>
       </ol>
+      <h3>Rumusan TP murid</h3>
+      <p>Tekan <b>Rumusan TP murid</b> di atas halaman PBD, kemudian pilih kelas dan subjek. Setiap murid dipaparkan dengan TP terkini, TP paling kerap, taburan TP1–TP6 dan bilangan kali dinilai. Tekan <b>Sejarah</b> untuk melihat TP mengikut tarikh. Anda boleh menapis julat tarikh (cth satu penggal) dan memuat turun <b>CSV</b> atau <b>PDF</b>. Sistem tidak menetapkan TP akhir; guru yang menentukannya.</p>
+      <div class="note"><b>Siapa boleh melihat?</b> Dalam sistem ini, rekod PBD dan gambar evidens hanya boleh dibuka oleh guru yang mengisinya; penyelia dan pentadbir tidak boleh membukanya. Dalam Laporan, mereka hanya melihat bilangan RPH yang PBDnya lengkap, tanpa nama murid, TP atau gambar. Gambar disimpan di Google Drive sekolah dalam folder yang namanya berakhir <b>- EVIDENS</b>, mengikut <i>Nama guru / Minggu / Hari / RPH</i>. Pemilik akaun Google yang memasang sistem masih boleh melihat folder dan Google Sheet itu. Gambar yang dibuang, atau gambar bagi RPH yang dipadam, masuk ke Tong Sampah Drive dan boleh dipulihkan dalam 30 hari.</div>
       <div class="note">Jika kelas anda tiada murid, atau murid yang dipaparkan tidak betul, minta pentadbir menambah murid dan menetapkan <b>Agama</b> murid di <i>Tetapan → Pengurusan Murid</i>. Murid yang belum ditetapkan agama dipaparkan dalam kedua-dua senarai (Islam dan Moral) supaya tiada yang tercicir. Kemajuan "dinilai / jumlah" hanya mengira murid dalam kumpulan subjek itu.</div>
     </section>
 
@@ -221,13 +227,30 @@
         <li><b>Halaman 1 — Ringkasan minggu:</b> nama guru, jawatan, sekolah, jadual RPH minggu itu, kiraan status pengesahan dan ruang tandatangan guru serta pentadbir.</li>
         <li><b>Halaman seterusnya:</b> satu halaman bagi setiap RPH, lengkap dengan blok <b>Pengesahan Pentadbir</b> di bawah jadual — status (Disahkan / Perlu Pembetulan / Menunggu pengesahan / Draf), tarikh semak, nama penyemak dan <b>ulasan</b> pentadbir.</li>
       </ul>
+      <h3>PDF rasmi di Google Drive</h3>
+      <p>Apabila <b>semua RPH minggu itu telah disahkan</b>, PDF gabungan ini disimpan sendiri ke Google Drive sekolah dengan nama <b>RPH LENGKAP Minggu N</b>. Ia dibuat di latar kali berikutnya guru itu membuka sistem, jadi biarkan halaman terbuka seketika. Jika refleksi diisi atau diubah kemudian, PDF itu diganti dengan versi terbaru. Untuk menyimpannya serta-merta, tekan <b>Simpan ke Drive</b> pada halaman ini. PDF setiap RPH yang disimpan semasa menghantar ialah salinan <i>sebelum</i> pengesahan.</p>
+      <p>PDF rasmi automatik bermula dengan minggu semasa versi 1.8.0 dipasang. Bagi minggu sebelum itu, gunakan butang <b>Simpan ke Drive</b>.</p>
       <div class="note">Muat turun PDF hanya selepas pentadbir selesai menyemak jika anda mahu semua RPH berstatus <i>Disahkan</i> dengan ulasan. RPH yang belum disemak tetap dimasukkan dan ditanda status semasanya. Pentadbir/penyelia boleh memilih guru lain di bahagian atas halaman untuk memuat turun PDF minggu guru tersebut.</div>
     </section>
 
     <section id="relief">
       <h2>9. Tugas Relief</h2>
-      <p><b>Guru:</b> halaman <i>Tugas Relief Saya</i> menyenaraikan kelas yang anda diminta ganti, beserta tarikh, masa dan guru asal.</p>
-      <p><b>Pentadbir:</b> halaman <i>Pengurusan Guru Relief</i> — pilih tarikh, pilih guru yang tidak hadir, pilih slot yang terjejas, kemudian tetapkan guru ganti dan simpan. Guru ganti melihat tugasan di akaun mereka.</p>
+      <h3>Guru relief</h3>
+      <ol>
+        <li>Tugas relief dipaparkan di Dashboard dan di <i>Tugas Relief Saya</i>.</li>
+        <li>Tekan <b>Isi RPH</b>. Tarikh, masa dan kelas sudah terisi dan tidak boleh diubah. Subjek boleh ditukar jika anda mengajar subjek lain.</li>
+        <li>Lengkapkan RPH, kemudian tekan <b>Simpan &amp; Hantar</b>. RPH relief boleh dihantar sendiri tanpa menunggu RPH minggu itu, dan masih boleh dibuat walaupun minggu sudah ditutup.</li>
+      </ol>
+      <p>RPH relief ialah RPH anda sendiri dan ditanda <b>Relief</b> dalam senarai dan PDF. Anda tidak boleh membuka RPH guru yang digantikan. RPH relief tidak ditanda lewat dan tidak menggantikan RPH kelas anda sendiri. PBD bagi kelas relief tidak wajib.</p>
+      <h3>Guru yang tidak hadir</h3>
+      <p>Bagi waktu yang ada guru relief, sebab <b>Diganti guru relief</b> sudah dipilih apabila anda menghantar RPH minggu itu.</p>
+      <h3>Pentadbir</h3>
+      <ol>
+        <li>Pilih tarikh, guru yang tidak hadir dan slot yang terjejas. Subjek dan kelas wajib diisi.</li>
+        <li>Pilih guru relief. Guru yang <b>lapang</b> pada waktu itu disenaraikan dahulu, bermula dengan yang paling sedikit relief minggu itu. Guru yang ada halangan disenaraikan di bawah bersama sebabnya.</li>
+        <li>Jika waktu bertindih, sistem memberi amaran. Tekan <b>Tetapkan juga</b> hanya jika disengajakan, contohnya dua kelas digabungkan.</li>
+      </ol>
+      <p>Senarai tugasan menunjukkan sama ada RPH relief sudah dibuat. Tugas yang sudah berlalu tanpa RPH juga disenaraikan dalam Laporan.</p>
     </section>
 
     <section id="profil">
@@ -245,7 +268,7 @@
         <li>Di <i>Profil Saya → Tandatangan Digital</i>, tekan <b>Muat Naik Tandatangan</b> dan pilih gambar (PNG/JPG/WEBP).</li>
         <li>Semak <b>Pratonton</b>. Sistem membuang latar putih dan memotong ruang kosong; nyahtanda <i>Buang latar putih</i> jika gambar anda sudah lut sinar. Tekan <b>Simpan Tandatangan</b>.</li>
       </ol>
-      <p>Selepas itu, setiap RPH yang anda <b>sahkan</b> akan memaparkan tandatangan anda (bersama nama dan jawatan) dalam blok <i>Pengesahan Pentadbir</i> pada PDF RPH Mengikut Minggu. Tandatangan <b>tidak</b> muncul pada RPH yang dikembalikan, belum disemak atau disahkan oleh penyelia lain. Guru biasa tidak boleh menyimpan tandatangan. Tekan <b>Ganti</b> atau <b>Buang</b> pada bila-bila masa.</p>
+      <p>Selepas itu, setiap RPH yang anda <b>sahkan</b> akan memaparkan tandatangan anda (bersama nama dan jawatan) dalam blok <i>Pengesahan Pentadbir</i> pada PDF RPH Mengikut Minggu. Tandatangan <b>tidak</b> muncul pada RPH yang dikembalikan, belum disemak atau disahkan oleh penyelia lain. Guru biasa tidak boleh menyimpan tandatangan. Tekan <b>Ganti</b> atau <b>Buang</b> pada bila-bila masa. Jika anda kemudian bukan lagi penyelia, tandatangan <b>kekal</b> pada RPH yang pernah anda sahkan, melainkan anda membuangnya sendiri di Profil Saya.</p>
       <div class="note">Tandatangan ini ialah imej yang dilekatkan selepas anda log masuk dan menekan Sahkan — bukan tandatangan digital bersijil. Rujuk pihak sekolah/PPD sama ada ia mencukupi sebagai bukti rasmi. Jangan kongsi imej tandatangan anda dengan orang lain.</div>
     </section>
 
@@ -270,7 +293,12 @@
         <li><b>Status Pengesahan Penyelia</b> (di bahagian atas): bagi minggu dipilih, setiap GPK ditanda <span class="chip st-hantar">Belum sahkan</span> (masih ada RPH guru bawahan menunggu), <i>Sudah sahkan</i> atau <i>Belum ada hantaran</i>, bersama nama guru yang RPH-nya menunggu dan guru yang belum menghantar. GB/admin nampak semua GPK; GPK nampak baris sendiri sahaja. Status ini juga ada di Dashboard GB/admin.</li>
         <li>Tapis ikut <b>penyelia</b> (GB/admin), guru, minggu, subjek, status dan julat tarikh.</li>
         <li><b>Ringkasan Sekolah</b>: guru terlibat, RPH dihantar, menunggu pengesahan, disahkan, perlu pembetulan — dengan carta.</li>
-        <li><b>Guru belum menghantar RPH</b>: senarai guru yang perlu diingatkan, dengan butang <b>Salin peringatan</b> untuk ditampal ke WhatsApp/emel.</li>
+        <li><b>Guru belum menghantar RPH</b>: senarai guru yang perlu diingatkan, dengan butang <b>Salin peringatan</b> untuk ditampal ke WhatsApp/emel. Guru yang ada waktu mengajar tanpa RPH dan tanpa sebab juga disenaraikan.</li>
+        <li><b>Hantaran lewat</b>: guru yang menghantar selepas tarikh akhir, bersama tarikh dan masa hantar. Pilih status <b>Dihantar lewat</b> untuk menyenaraikan RPH berkenaan.</li>
+        <li><b>RPH relief belum dibuat</b>: tugas relief yang sudah berlalu tanpa RPH relief.</li>
+        <li><b>Refleksi dan PBD</b>: bagi setiap guru, bilangan refleksi yang diisi dan bilangan RPH yang PBDnya lengkap. Nama murid, TP dan gambar tidak dipaparkan.</li>
+        <li><b>Waktu tanpa RPH</b>: waktu mengajar yang tiada RPH bersama sebab yang diberi guru.</li>
+        <li>Guru yang belum mengisi <b>Jadual Waktu</b> ditanda, kerana kelengkapan RPHnya tidak dapat disemak.</li>
         <li>Eksport <b>CSV</b> atau <b>PDF</b>.</li>
       </ul>
     </section>
@@ -293,7 +321,7 @@
       <ul>
         <li>Tukar <b>peranan</b> (Guru / Penyelia / Admin) dan tetapkan <b>penyelia</b> bagi setiap guru melalui senarai juntai bawah.</li>
         <li><b>Tambah</b> guru dengan emel (dan nama). Hanya emel dalam senarai ini boleh masuk. Bagi guru baharu, akaun juga perlu ditambah di Supabase; lihat panduan pemasangan.</li>
-        <li><b>Sekat</b> akaun guru yang berpindah atau yang tidak dikenali. Aksesnya hilang serta-merta tetapi rekodnya kekal. Tekan <b>Aktifkan semula</b> untuk membatalkan.</li>
+        <li><b>Sekat</b> akaun guru yang berpindah atau yang tidak dikenali. Aksesnya hilang serta-merta tetapi rekodnya kekal: penyelia dan pentadbir masih boleh menyemak, mengesahkan dan mencetak RPHnya, yang ditanda <i>Tidak aktif</i>. Tekan <b>Aktifkan semula</b> untuk membatalkan.</li>
       </ul>
       <h3>Seliaan Penyelia (GPK1, GPK HEM, GPK Kokurikulum dll.)</h3>
       <ol>
@@ -331,6 +359,7 @@
       </ul>
       <h3>Maklumat Sekolah</h3>
       <p>Nama sekolah, moto dan tetapan umum yang dipaparkan pada sistem dan PDF.</p>
+      <p><b>Tarikh akhir hantar RPH:</b> pilih hari (minggu itu, atau sebelum minggu bermula) dan jam. Selagi pilihan ini <i>Tiada tarikh akhir</i>, tiada hantaran ditanda lewat. Menukar tarikh akhir tidak mengubah tanda pada hantaran yang sudah dibuat.</p>
     </section>
 
     <section id="status">
@@ -358,9 +387,11 @@
       <h3>Pustaka Standard kosong.</h3>
       <p>Pentadbir belum mengimport DSKP. Minta pentadbir menambah di Tetapan → Pustaka Standard, atau taip Standard Kandungan/Pembelajaran secara manual.</p>
       <h3>Hantar Minggu Ini tidak berjaya.</h3>
-      <p>Semua RPH minggu itu mesti lengkap sebelum dihantar. Sistem menyenaraikan RPH yang masih kekurangan Standard, Objektif atau Aktiviti PdPc; lengkapkannya, kemudian tekan <b>Hantar Minggu Ini</b> semula. Jika anda menambah RPH selepas menghantar, tekan butang itu sekali lagi untuk menghantar RPH baharu sahaja.</p>
+      <p>Semua RPH minggu itu mesti lengkap sebelum dihantar. Sistem menyenaraikan RPH yang masih kekurangan Standard, Objektif, Kriteria Kejayaan atau Aktiviti PdPc; lengkapkannya, kemudian tekan <b>Hantar Minggu Ini</b> semula. Jika anda menambah RPH selepas menghantar, tekan butang itu sekali lagi untuk menghantar RPH baharu sahaja.</p>
+      <h3>Saya menukar Jadual Waktu. Adakah minggu lepas terjejas?</h3>
+      <p>Tidak. Minggu yang sudah dihantar kekal lengkap mengikut jadual pada masa itu.</p>
       <h3>Bagaimana penyelia tahu siapa yang sudah menghantar?</h3>
-      <p>Guru dikira <b>telah menghantar</b> apabila ada RPH minggu itu dan tiada satu pun yang masih draf. Penyelia melihat senarai <i>Guru belum menghantar RPH</i> dalam Laporan, dan RPH yang dihantar muncul dalam <i>Pengesahan</i>.</p>
+      <p>Guru dikira <b>telah menghantar</b> apabila tiada RPH yang masih draf, dan setiap waktu dalam Jadual Waktunya ada RPH atau sebab. Penyelia melihat senarai <i>Guru belum menghantar RPH</i> dalam Laporan, dan RPH yang dihantar muncul dalam <i>Pengesahan</i>.</p>
       <h3>Senarai murid kosong dalam PBD.</h3>
       <p>Nama kelas pada RPH mesti sepadan dengan nama kelas dalam senarai murid (contoh: <code>1 Alamanda</code>). Minta pentadbir semak.</p>
       <h3>PDF tidak dapat dijana.</h3>

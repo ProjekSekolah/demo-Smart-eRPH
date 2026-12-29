@@ -160,7 +160,7 @@
           var sk = e.target.closest('[data-sekat]');
           if (sk) {
             var g = list.filter(function (x) { return x.emel === sk.dataset.sekat; })[0], buka = g.aktif === 'tidak';
-            (buka ? Promise.resolve(true) : UI.confirm({ title: 'Sekat akaun', message: g.nama + ' (' + g.emel + ') tidak akan dapat masuk ke sistem lagi. RPH dan rekodnya tidak dipadam.', ok: 'Sekat', danger: true })).then(function (ya) {
+            (buka ? Promise.resolve(true) : UI.confirm({ title: 'Sekat akaun', message: g.nama + ' (' + g.emel + ') tidak akan dapat masuk ke sistem lagi. RPHnya tidak dipadam: penyelia dan pentadbir masih boleh membuka, mengesahkan dan mencetaknya.', ok: 'Sekat', danger: true })).then(function (ya) {
               if (!ya) return;
               return UI.run(sk, async function () { await ERPH.api('guru.kemaskini', { emel: g.emel, aktif: buka ? 'ya' : 'tidak' }); await ERPH.refreshBoot(); await load(); UI.toast(buka ? 'Akaun diaktifkan semula.' : 'Akaun disekat.', 'ok'); });
             }).catch(function () { });
@@ -415,7 +415,11 @@
         var el = $('#c-sekolah');
         el.innerHTML = '<div class="card-h"><h2>Tetapan Sekolah</h2></div><form id="f-sk"><div class="field"><label>Nama sekolah</label><input name="nama_sekolah" value="' + esc(S.tetapan.nama_sekolah) + '" required maxlength="120"></div>' +
           '<div class="field"><label>Moto / slogan</label><input name="moto" value="' + esc(S.tetapan.moto) + '" maxlength="160"></div>' +
-          '<div class="field"><label>Simpan PDF ke Drive secara automatik semasa RPH dihantar</label><select name="auto_drive">' + UI.options([{ v: 'ya', l: 'Ya' }, { v: 'tidak', l: 'Tidak' }], S.tetapan.auto_drive) + '</select></div>' +
+          '<div class="field"><label>Tarikh akhir hantar RPH</label><select name="akhir_hari">' + UI.options(
+            [1, 2, 3, 4, 5, 6, 7].map(function (h) { return { v: String(h), l: UI.HARI[h] + ' minggu itu' }; }).concat([4, 5, 6, 7].map(function (h) { return { v: String(-h), l: UI.HARI[h] + ' sebelum minggu bermula' }; })), String(S.tetapan.akhir_hari || ''), 'Tiada tarikh akhir') + '</select></div>' +
+          '<div class="field"><label>Jam tarikh akhir</label><input type="time" name="akhir_jam" value="' + esc(S.tetapan.akhir_jam || '15:00') + '" required></div>' +
+          '<div class="hint" style="margin:-6px 0 12px">RPH yang dihantar selepas tarikh akhir ditanda <b>Lewat</b> dalam Pengesahan dan Laporan. Hantaran yang sudah dibuat tidak berubah jika tarikh ini ditukar.</div>' +
+          '<div class="field"><label>Simpan PDF ke Drive secara automatik (semasa RPH dihantar, dan PDF rasmi seminggu selepas semuanya disahkan)</label><select name="auto_drive">' + UI.options([{ v: 'ya', l: 'Ya' }, { v: 'tidak', l: 'Tidak' }], S.tetapan.auto_drive) + '</select></div>' +
           '<div class="field"><label>Senarai subjek (satu setiap baris)</label><textarea name="senarai_subjek" rows="6">' + esc(S.tetapan.senarai_subjek) + '</textarea><div class="hint">Cadangan yang muncul dalam Jadual Waktu &amp; RPH. Guru masih boleh menaip subjek lain.</div></div>' +
           '<button class="btn primary" type="submit">Simpan Tetapan</button></form>';
         el.addEventListener('submit', function (e) {

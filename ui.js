@@ -249,6 +249,13 @@
     };
   })();
 
+  /** 'YYYY-MM-DDTHH:MM' -> 'Jumaat, 13 Nov, 15:00' */
+  U.fmtMasa = function (t) { t = String(t || ''); return t ? U.fmtDayName(t.slice(0, 10)) + ', ' + U.fmtShort(t.slice(0, 10)) + (t.slice(11, 16) ? ', ' + t.slice(11, 16) : '') : ''; };
+  /** Cip "Relief" dan "Lewat" bagi satu RPH. */
+  U.rphChips = function (r) {
+    return (r.relief_id ? '<span class="chip amber" title="Menggantikan ' + esc(r.relief_untuk) + '">Relief</span>' : '') + (r.lewat === 'ya' ? '<span class="chip st-betul" title="Dihantar selepas tarikh akhir">Lewat</span>' : '');
+  };
+
   U.download = function (name, data, type) {
     var blob = data instanceof Blob ? data : new Blob([data], { type: type || 'text/plain' });
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;

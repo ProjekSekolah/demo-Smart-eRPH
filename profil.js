@@ -25,9 +25,9 @@
           '<div class="field"><label>Subjek diajar</label><input name="subjek_diajar" value="' + esc(u.subjek_diajar) + '" placeholder="Bahasa Melayu, Sains"></div>' +
           '<div class="field"><label>Kelas diajar</label><input name="kelas_diajar" value="' + esc(u.kelas_diajar) + '" placeholder="3 Bestari, 4 Cekal"></div></div>' +
           '<div class="row" style="justify-content:flex-end"><button class="btn primary" type="submit">Simpan Profil</button></div></form></div></div>' +
-          (ERPH.isReviewer() ? '<div class="card" id="sig-card" style="margin-top:14px"></div>' : '');
+          (ERPH.isReviewer() || u.ada_tandatangan ? '<div class="card" id="sig-card" style="margin-top:14px"></div>' : '');
         if (window.innerWidth < 860) v.querySelector('#prof-grid').style.gridTemplateColumns = '1fr';
-        if (ERPH.isReviewer()) sigLoad();
+        if (v.querySelector('#sig-card')) sigLoad();
       }
 
       // ---------------- tandatangan digital (penyelia / pentadbir)
@@ -36,6 +36,12 @@
       function sigHtml() {
         var c = v.querySelector('#sig-card'); if (!c) return;
         var imej = function (d) { return '<div class="sig-box"><img alt="Tandatangan" src="' + d + '"></div>'; };
+        if (!ERPH.isReviewer()) {   // bekas penyemak: tandatangan kekal pada RPH yang pernah disahkannya
+          c.innerHTML = '<div class="card-h"><h2>Tandatangan Digital</h2></div>' + (sig.semasa
+            ? '<p class="small muted" style="margin:0 0 10px">Anda bukan lagi penyelia, tetapi tandatangan ini masih dipaparkan pada RPH yang pernah anda sahkan. Jika dibuang, ia hilang daripada PDF RPH tersebut yang dijana selepas ini.</p>' + imej(sig.semasa) + '<button class="btn danger" id="sig-buang" type="button">Buang</button>'
+            : '<div class="small muted">Tandatangan telah dibuang.</div>');
+          return;
+        }
         c.innerHTML = '<div class="card-h"><h2>Tandatangan Digital</h2></div>' +
           '<p class="small muted" style="margin:0 0 10px">Muat naik sekali gambar tandatangan atau cop anda. Ia akan muncul <b>sendiri pada PDF</b> bagi RPH yang anda <b>sahkan</b> — tidak muncul pada RPH yang dikembalikan, belum disemak, atau disahkan oleh orang lain.</p>' +
           (sig.baru
@@ -115,7 +121,7 @@
         }).catch(function () { });
       });
       UI.on(v, 'click', '#sig-buang', function (e, b) {
-        UI.confirm({ title: 'Buang tandatangan', message: 'Tandatangan dipadam daripada sistem. PDF baharu tidak lagi menunjukkan tandatangan anda.', ok: 'Buang', danger: true }).then(function (ok) {
+        UI.confirm({ title: 'Buang tandatangan', message: 'Tandatangan dipadam daripada sistem. PDF yang dijana selepas ini tidak lagi menunjukkan tandatangan anda, termasuk bagi RPH yang sudah disahkan.', ok: 'Buang', danger: true }).then(function (ok) {
           if (!ok) return;
           UI.run(b, async function () { await ERPH.api('tandatangan.buang', {}); sig.semasa = ''; sigHtml(); UI.toast('Tandatangan dibuang.', 'ok'); }).catch(function () { });
         });

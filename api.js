@@ -95,7 +95,7 @@
         tajuk: isi && isi.tj ? isi.tj : '', aktiviti_pengembangan: '',
         standard_kandungan: isi ? isi.sk : '', standard_pembelajaran: isi ? isi.sp : '', objektif: isi ? isi.ob : '', kriteria: isi ? isi.kr : '', aktiviti: isi ? isi.ak : '',
         refleksi: isi && isi.rf ? isi.rf : '', status: status, ulasan: ulasan || '', disemak_oleh: ulasan ? 'PN. AMINAH BINTI KARIM (DEMO)' : '',
-        tarikh_semak: ulasan ? tarikh + 'T15:00:00' : '', pdf_url: '', dicipta: tarikh + 'T07:00:00', dikemaskini: tarikh + 'T07:00:00'
+        tarikh_semak: ulasan ? tarikh + 'T15:00:00' : '', tarikh_hantar: status === 'Draf' ? '' : tarikh + 'T08:00:00', pdf_url: '', dicipta: tarikh + 'T07:00:00', dikemaskini: tarikh + 'T07:00:00'
       });
     }
     var pm = {
@@ -124,6 +124,14 @@
     rph('guru1@demo.erph', 'w2', tOld, '07:30', '08:30', 'Bahasa Melayu', '1 Alamanda', 'Disahkan', 'Baik.', bm);
     rph('guru2@demo.erph', 'w2', tOld, '08:30', '09:30', 'Pendidikan Islam', '2 Cekal', 'Disahkan', 'Baik.', { sk: '[Contoh] 1.1', sp: '[Contoh] 1.1.1', ob: 'Membaca surah pendek.', kr: 'Bacaan betul.', ak: 'Talaqqi dan tasmik.' });
     db.Pengumuman.push({ id: 'a1', tajuk: 'Penghantaran RPH Minggu Ini', kandungan: 'Sila hantar RPH sebelum jam 3.00 petang setiap Jumaat untuk semakan pentadbir.', sasaran: 'Semua', tarikh: today + 'T08:00:00', oleh: 'CIKGU PENTADBIR (DEMO)', aktif: 'ya' });
+    // guru2 menghantar minggu ini dengan dua waktu tanpa RPH yang diberi sebab
+    db.Hantaran.push({ id: 'guru2@demo.erph|' + wNow, guru: 'guru2@demo.erph', minggu_id: wNow, masa: tNow + 'T14:00:00', lengkap: 'ya', pdf_url: '', pdf_versi: '',
+      sebab: JSON.stringify([[1, '09:30', '10:30', 'Bahasa Arab'], [3, '08:30', '09:30', 'Pendidikan Islam']].map(function (x) {
+        var t = CU.addDays(tNow, x[0]);
+        return { kunci: [t, x[1], '2 cekal', x[3].toLowerCase()].join('|'), tarikh: t, masa_mula: x[1], masa_tamat: x[2], subjek: x[3], kelas: '2 Cekal', sebab: 'Kursus / mesyuarat' };
+      })) });
+    db.Tetapan.push({ kunci: 'semak_slot_dari', nilai: tNow });
+    db.Tetapan.push({ kunci: 'akhir_hari', nilai: '5' }); db.Tetapan.push({ kunci: 'akhir_jam', nilai: '15:00' });
     db.Tetapan.push({ kunci: 'nama_sekolah', nilai: 'SK Contoh Jaya' });
     return db;
   }
@@ -159,10 +167,13 @@
     var id = demoIdentity();
     if (!id) { var e = new Error('Sila log masuk.'); e.code = 'AUTH'; throw e; }
     var db = loadDb(), store = new DemoStore(db);
-    var ctx = { email: id.email, nama: id.name, gambar: id.avatar, today: demoToday(), nowIso: UI.nowLocalIso(), adminEmails: ['admin@demo.erph'] };
+    var ctx = { email: id.email, nama: id.name, gambar: id.avatar, today: demoToday(), nowIso: demoToday() + UI.nowLocalIso().slice(10), adminEmails: ['admin@demo.erph'] };
     var out;
     if (action === 'rph.simpanDrive') {
       C.handle(store, ctx, 'rph.pdfInfo', { id: payload.id });
+      out = { url: '', nama: 'demo.pdf', folder: '', demo: true };
+    } else if (action === 'minggu.simpanDrive') {
+      C.handle(store, ctx, 'minggu.pdfInfo', payload);
       out = { url: '', nama: 'demo.pdf', folder: '', demo: true };
     } else if (action === 'sistem.segerak') {
       out = { sheet_url: '', folder_url: '', folder_guru: db.Guru.length, kiraan: C.handle(store, ctx, 'sistem.kiraan', {}), demo: true };
@@ -175,13 +186,22 @@
       throw Object.assign(new Error('Import DSKP daripada Google Sheet tersedia dalam mod live. Dalam demo, gunakan tampal pukal.'), { code: 'DEMO' });
     } else {
       out = C.handle(store, ctx, action, payload || {});
+      if (action === 'bootstrap') out.pdf_tertunda = []; // tiada Google Drive dalam demo
     }
     if (C.isWrite(action)) saveDb();
     return JSON.parse(JSON.stringify(out === undefined ? null : out));
   }
 
   ERPH.demoSwitch = function (emel) { memUser = emel; lsSet(USER_KEY, emel); };
-  ERPH.demoReset = function () { memDb = null; lsDel(DB_KEY); loadDb(); };
+  ERPH.demoReset = function () {
+    memDb = null; lsDel(DB_KEY); memGambar = {};
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(EV_KEY) === 0) lsDel(k); }); } catch (e) { /* abaikan */ }
+    loadDb();
+  };
+  // Gambar evidens demo: dalam pelayar ini sahaja (jika storan penuh, dalam memori sehingga laman ditutup)
+  var EV_KEY = 'erph_demo_ev_', memGambar = {};
+  function demoSimpanGambar(url) { var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); memGambar[id] = url; lsSet(EV_KEY + id, url); return 'dm:' + id; }
+  function demoGambar(ref) { var id = ref.slice(3); return memGambar[id] || lsGet(EV_KEY + id) || ''; }
 
   // =====================================================================
   //  LIVE — Supabase Auth + Apps Script
@@ -274,7 +294,7 @@
         return demoCall(action, payload);
       }
       var token = await ERPH.auth.token();
-      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 70000), res, j;
+      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, opt.tunggu || 70000), res, j;
       try {
         res = await fetch(cfg.API_URL, {
           method: 'POST', redirect: 'follow', signal: ctl.signal,
@@ -302,9 +322,10 @@
   };
 
   // =====================================================================
-  //  MEDIA — gambar profil (awam) & evidens (peribadi) melalui Supabase Storage
+  //  MEDIA — gambar profil (awam): Supabase Storage. Gambar evidens (peribadi): Google Drive sekolah melalui Apps Script.
+  //  Rujukan evidens: 'gd:<id fail Drive>'. 'ev:<laluan>' ialah gambar lama dalam Supabase (sebelum v1.7.0), masih boleh dipaparkan.
   // =====================================================================
-  var signed = {};
+  var signed = {}, kecil = {}, penuh = {}, giliran = [], jalan = false;
   function toBlobCompressed(file, max, q) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), img = new Image();
@@ -321,27 +342,67 @@
   }
   function blobToDataUrl(b) { return new Promise(function (r) { var f = new FileReader(); f.onload = function () { r(f.result); }; f.readAsDataURL(b); }); }
 
+  function semakGambar(file) {
+    if (!file) throw new Error('Tiada fail.');
+    if (!/^image\//.test(file.type)) throw new Error('Sila pilih fail gambar.');
+  }
+  /** Lakaran kecil evidens dari Drive, diminta 6 sekali gus supaya senarai sekelas tidak menghantar 30 permintaan. */
+  function muatKecil(ref, rph) {
+    if (!kecil[ref]) kecil[ref] = new Promise(function (res, rej) { giliran.push({ ref: ref, rph: rph, res: res, rej: rej }); if (!jalan) { jalan = true; setTimeout(prosesGiliran, 40); } });
+    return kecil[ref];
+  }
+  async function prosesGiliran() {
+    while (giliran.length) {
+      var rph = giliran[0].rph, k = giliran.filter(function (x) { return x.rph === rph; }).slice(0, 6);
+      giliran = giliran.filter(function (x) { return k.indexOf(x) < 0; });
+      try {
+        var d = await ERPH.api('evidens.baca', { rph_id: rph, refs: k.map(function (x) { return x.ref; }) }, { quiet: true });
+        k.forEach(function (x) { x.res(d.gambar[x.ref] || ''); });
+      } catch (e) { k.forEach(function (x) { delete kecil[x.ref]; x.rej(e); }); }
+    }
+    jalan = false;
+  }
+
   ERPH.media = {
-    /** kind: 'profil' | 'evidens' → pulangkan rujukan yang disimpan dalam Sheets */
+    /** Gambar profil → pulangkan URL yang disimpan dalam Sheets */
     upload: async function (kind, file) {
-      if (!file) throw new Error('Tiada fail.');
-      if (!/^image\//.test(file.type)) throw new Error('Sila pilih fail gambar.');
-      if (ERPH.isDemo) return blobToDataUrl(await toBlobCompressed(file, kind === 'profil' ? 256 : 560, 0.6));
-      var blob = await toBlobCompressed(file, kind === 'profil' ? 512 : 1280, 0.78);
+      semakGambar(file);
+      if (ERPH.isDemo) return blobToDataUrl(await toBlobCompressed(file, 256, 0.6));
+      var blob = await toBlobCompressed(file, 512, 0.78);
       var c = await initSupabase(), uid = await ERPH.auth.uid();
-      var bucket = kind === 'profil' ? cfg.BUCKET_PROFIL : cfg.BUCKET_EVIDENS;
       var path = uid + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7) + '.jpg';
-      var r = await c.storage.from(bucket).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+      var r = await c.storage.from(cfg.BUCKET_PROFIL).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
       if (r.error) throw new Error('Gagal memuat naik gambar: ' + r.error.message);
-      if (kind === 'profil') return c.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-      return 'ev:' + path;
+      return c.storage.from(cfg.BUCKET_PROFIL).getPublicUrl(path).data.publicUrl;
     },
-    resolve: async function (ref) {
+    /** Gambar evidens seorang murid bagi satu RPH → simpan ke Drive, pulangkan rujukan 'gd:...' */
+    simpanEvidens: async function (file, rph, murid) {
+      semakGambar(file);
+      if (ERPH.isDemo) return demoSimpanGambar(await blobToDataUrl(await toBlobCompressed(file, 560, 0.6)));
+      var url = await blobToDataUrl(await toBlobCompressed(file, 1280, 0.78)), r;
+      try { r = await ERPH.api('evidens.simpan', { rph_id: rph, murid_id: murid, data_base64: url.split(',')[1] }); }
+      catch (e) { throw e.code === 'TIADA_AKSI' ? new Error('Apps Script masih versi lama. Minta pentadbir menampal Code.gs dan Core.gs terbaru, kemudian deploy versi baharu.') : e; }
+      kecil[r.ref] = Promise.resolve(url); penuh[r.ref] = url;
+      return r.ref;
+    },
+    /** Buang gambar yang tidak lagi dirujuk (ke Tong Sampah Drive). Kegagalan tidak mengganggu guru. */
+    buangEvidens: function (refs, rph) {
+      refs = refs.filter(function (x) { return x && x.indexOf('gd:') === 0; });
+      if (refs.length) ERPH.api('evidens.buang', { rph_id: rph, refs: refs }, { quiet: true }).catch(function () { /* abaikan */ });
+    },
+    /** rph: ID RPH (perlu bagi evidens Drive); besar: gambar penuh, bukan lakaran */
+    resolve: async function (ref, rph, besar) {
       if (!ref) return '';
+      if (ERPH.isDemo && ref.indexOf('dm:') === 0) return demoGambar(ref);
+      if (ref.indexOf('gd:') === 0) {
+        if (!besar) return muatKecil(ref, rph);
+        if (!penuh[ref]) penuh[ref] = (await ERPH.api('evidens.baca', { rph_id: rph, refs: [ref], penuh: true })).gambar[ref] || '';
+        return penuh[ref];
+      }
       if (ref.indexOf('ev:') !== 0) return ref;
       var hit = signed[ref];
       if (hit && hit.exp > Date.now()) return hit.url;
-      var c = await initSupabase(), r = await c.storage.from(cfg.BUCKET_EVIDENS).createSignedUrl(ref.slice(3), 3600);
+      var c = await initSupabase(), r = await c.storage.from(cfg.BUCKET_EVIDENS || 'evidens').createSignedUrl(ref.slice(3), 3600);
       if (r.error || !r.data) return '';
       signed[ref] = { url: r.data.signedUrl, exp: Date.now() + 3300 * 1000 };
       return r.data.signedUrl;
@@ -351,7 +412,7 @@
   ERPH.hydrateMedia = function (root) {
     UI.$$('img[data-ref]:not([data-ok])', root || document).forEach(function (img) {
       img.setAttribute('data-ok', '1');
-      ERPH.media.resolve(img.getAttribute('data-ref')).then(function (u) { if (u) img.src = u; }).catch(function () { /* abaikan */ });
+      ERPH.media.resolve(img.getAttribute('data-ref'), img.getAttribute('data-rph')).then(function (u) { if (u) img.src = u; else img.title = 'Gambar tidak ditemui'; }).catch(function () { img.title = 'Gambar tidak dapat dimuatkan'; });
     });
   };
 })();

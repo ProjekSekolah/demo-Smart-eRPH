@@ -20,9 +20,15 @@
 
   ERPH.isAdmin = function () { return ERPH.S && ERPH.S.user.peranan === 'admin'; };
   ERPH.isReviewer = function () { return ERPH.S && (ERPH.S.user.peranan === 'admin' || ERPH.S.user.peranan === 'penyelia'); };
-  ERPH.guruNama = function (emel) {
-    var g = ERPH.S.guru.filter(function (x) { return x.emel === emel; })[0];
-    return g ? g.nama : emel;
+  /** Guru aktif, atau (bagi penyemak) guru yang disekat/berpindah yang rekodnya masih ada. */
+  ERPH.guruById = function (emel) { return ERPH.S.guru.concat(ERPH.S.guruLama).filter(function (x) { return x.emel === emel; })[0] || null; };
+  ERPH.guruNama = function (emel) { var g = ERPH.guruById(emel); return g ? g.nama : emel; };
+  ERPH.guruTidakAktif = function (emel) { return ERPH.S.guruLama.some(function (x) { return x.emel === emel; }); };
+  /** <option> bagi guru aktif, kemudian guru tidak aktif dalam kumpulan berasingan. */
+  ERPH.guruOptions = function (aktif, sel, saya) {
+    function o(g) { return '<option value="' + esc(g.emel) + '"' + (g.emel === sel ? ' selected' : '') + '>' + esc(g.nama) + (saya && g.emel === ERPH.S.user.emel ? ' (saya)' : '') + '</option>'; }
+    var l = ERPH.S.guruLama;
+    return aktif.map(o).join('') + (l.length ? '<optgroup label="Tidak aktif (berpindah)">' + l.map(o).join('') + '</optgroup>' : '');
   };
   ERPH.mingguById = function (id) { return ERPH.S.minggu.filter(function (m) { return m.id === id; })[0] || null; };
   /** Pilihan <option> bagi minggu (terbaharu dahulu). */
@@ -39,6 +45,17 @@
   ERPH.go = function (hash) { if (location.hash === hash) route(); else location.hash = hash; };
   ERPH.reload = function () { return route(); };
   ERPH.refreshBoot = async function () { await loadBoot(); renderShell(); };
+  /** Kemas kini lencana menu daripada data dashboard, tanpa memuat semula semua data. */
+  ERPH.lencana = function (kembali, relief) {
+    if (kembali === ERPH.S.bilKembali && relief === ERPH.S.bilRelief) return;
+    ERPH.S.bilKembali = kembali; ERPH.S.bilRelief = relief; renderShell();
+  };
+  /** Buka borang RPH dengan butiran sedia diisi (slot jadual atau tugas relief). */
+  ERPH.isiRph = function (o) { sessionStorage.setItem('erph_prefill', JSON.stringify(o)); ERPH.go('#/rph'); };
+  ERPH.isiRelief = function (l) {
+    if (!l.minggu_id) { UI.toast('Tarikh relief ini tiada dalam mana-mana minggu persekolahan. Minta pentadbir menambah minggu itu.', 'err'); return; }
+    ERPH.isiRph({ minggu_id: l.minggu_id, tarikh: l.tarikh, masa_mula: l.masa_mula, masa_tamat: l.masa_tamat, subjek: l.subjek, kelas: l.kelas, tahun: ERPH_CORE.util.tahunDariKelas(l.kelas), relief_id: l.id, relief_untuk: l.asal_nama });
+  };
 
   // ----------------------------------------------------------- log masuk
   /** Skrin pemuatan (logo berdenyut) semasa sesi disemak dan data dimuatkan; menggantikan skrin kosong. */
@@ -90,8 +107,10 @@
     // ubah objek sedia ada (bukan ganti) supaya rujukan dalam halaman kekal terkini
     ERPH.S = Object.assign(ERPH.S || {}, {
       user: b.user, tetapan: b.tetapan, minggu: b.minggu, mingguSemasa: b.minggu_semasa, guru: b.guru, kelas: b.kelas,
-      jawatan: b.jawatan, subjek: b.subjek, tertunggak: b.tertunggak, hariIni: b.hari_ini, versi: b.versi, cuti: b.cuti || []
+      jawatan: b.jawatan, subjek: b.subjek, tertunggak: b.tertunggak, hariIni: b.hari_ini, versi: b.versi, cuti: b.cuti || [],
+      guruLama: b.guru_lama || [], pdfTertunda: b.pdf_tertunda || [], bilKembali: b.bil_dikembalikan || 0, bilRelief: b.bil_relief || 0
     });
+    ERPH.pdfMinggu.jalan();
   }
 
   function schoolInitials(n) {
@@ -108,13 +127,14 @@
     $('#top-sub').textContent = t.nama_sekolah + (t.moto ? ' · ' + t.moto : '');
     document.title = 'SMART eRPH · ' + t.nama_sekolah;
     $('#userchip').innerHTML = UI.avatar(S.user, 'sm') + '<span class="n">' + esc(S.user.nama) + '</span>';
-    var tg = S.tertunggak.length;
+    var tg = S.tertunggak.length, lencana = { rph: tg + S.bilKembali, relief: S.bilRelief };
+    var maksud = { rph: [tg ? tg + ' minggu ditutup belum lengkap' : '', S.bilKembali ? S.bilKembali + ' RPH dikembalikan' : ''].filter(Boolean).join(', '), relief: 'RPH relief belum dibuat' };
     $('#nav').innerHTML = NAV.filter(function (n) {
       return !n.role || (n.role === 'admin' ? ERPH.isAdmin() : ERPH.isReviewer());
     }).map(function (n) {
       var lab = n.labelGuru && !ERPH.isAdmin() ? n.labelGuru : n.label;
       return '<a href="#/' + n.id + '" data-nav="' + n.id + '">' + UI.icon(n.icon) + '<span>' + esc(lab) + '</span>' +
-        (n.id === 'rph' && tg ? '<span class="badge" title="Minggu ditutup — RPH belum lengkap">' + tg + '</span>' : '') + '</a>';
+        (lencana[n.id] ? '<span class="badge" title="' + esc(maksud[n.id]) + '">' + lencana[n.id] + '</span>' : '') + '</a>';
     }).join('');
     UI.hydrateIcons($('.side-foot'));
     if (!$('#btn-kredit')) {
